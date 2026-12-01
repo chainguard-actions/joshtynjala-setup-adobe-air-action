@@ -29912,15 +29912,27 @@ async function installSdkFromUrl(archiveUrl, filename, installLocation, airVersi
       const extname3 = path6.extname(filename);
       switch (extname3) {
         case ".dmg":
-          child_process.execSync(`hdiutil attach ${downloadedPath}`);
-          child_process.execSync(
-            `cp -r /Volumes/AIR\\ SDK/* ${installLocation}`
-          );
+          child_process.execFileSync("hdiutil", ["attach", downloadedPath]);
+          {
+            const volumePath = "/Volumes/AIR SDK";
+            const entries = fs5.readdirSync(volumePath).filter((entry) => !entry.startsWith(".")).map((entry) => path6.join(volumePath, entry));
+            if (entries.length > 0) {
+              child_process.execFileSync("cp", [
+                "-r",
+                ...entries,
+                installLocation
+              ]);
+            }
+          }
           break;
         case ".zip":
-          child_process.execSync(
-            `/usr/bin/unzip -o -q ${downloadedPath} -d ${installLocation}`
-          );
+          child_process.execFileSync("/usr/bin/unzip", [
+            "-o",
+            "-q",
+            downloadedPath,
+            "-d",
+            installLocation
+          ]);
           break;
         default:
           throw new Error(
